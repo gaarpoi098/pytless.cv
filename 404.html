@@ -77,9 +77,10 @@
       background: var(--accent);
       color: #FFFFFF;
       border: 1px solid transparent;
-      transition: background 140ms ease, transform 100ms ease;
+      transition: background 140ms ease, transform 80ms ease;
     }
     .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: translateY(0.5px); }
     .btn-secondary {
       background: var(--surface);
       color: var(--text);
@@ -134,7 +135,7 @@
     }
     .editor-textarea {
       width: 100%;
-      min-height: 210px;
+      min-height: 215px;
       padding: 12px 14px;
       background: transparent;
       color: #F4F4F5;
@@ -147,14 +148,6 @@
       white-space: pre;
       overflow-x: auto;
     }
-    .mobile-nav-btn {
-      color: var(--text-muted);
-      transition: color 140ms ease;
-    }
-    .mobile-nav-btn.active {
-      color: var(--accent);
-      font-weight: 600;
-    }
     .nav-btn {
       color: var(--text-sec);
       border-radius: 6px;
@@ -166,26 +159,46 @@
       background: var(--surface-alt);
       font-weight: 600;
     }
+    .mobile-nav-btn {
+      color: var(--text-muted);
+      transition: color 140ms ease;
+    }
+    .mobile-nav-btn.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 60;
+      bottom: 72px;
+      right: 16px;
+      z-index: 70;
       background: #18181B;
       color: #FAFAFA;
       border: 1px solid #27272A;
       padding: 10px 14px;
       border-radius: 8px;
       font-size: 13px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
       transition: opacity 180ms ease, transform 180ms ease;
     }
+    @media (min-width: 768px) {
+      .toast { bottom: 20px; right: 20px; }
+    }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
     @media print {
-      header, .no-print { display: none !important; }
+      header, nav, footer, .no-print { display: none !important; }
       body { background: #FFFFFF; color: #111; }
     }
   </style>
@@ -193,8 +206,8 @@
 <body class="min-h-screen flex flex-col">
   <!-- Header -->
   <header class="sticky top-0 z-40 h-14 border-b border-hair" style="background: var(--surface);">
-    <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
-      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none">
+    <div class="max-w-7xl mx-auto h-full px-3.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none shrink-0">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="1.8"/>
           <path d="M8 9.5L11 12L8 14.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -209,11 +222,23 @@
         <button data-nav="exam" type="button" class="nav-btn px-3 py-1.5 text-sm">Экзамен</button>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <button id="headerProgressBtn" type="button" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-mono-code surface-alt" title="Общий прогресс по курсу">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="openSearchModalBtn" type="button" class="btn-secondary px-2 sm:px-2.5 py-1.5 rounded-md text-xs inline-flex items-center gap-2" title="Быстрый поиск (Ctrl+K)">
+          <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="hidden lg:inline text-sec">Поиск</span>
+          <span class="hidden lg:inline kbd">Ctrl K</span>
+        </button>
+
+        <button id="openCheatsheetBtn" type="button" class="btn-secondary px-2 sm:px-2.5 py-1.5 rounded-md text-xs inline-flex items-center gap-1.5" title="Шпаргалка по Python 3">
+          <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="hidden sm:inline text-sec">Шпаргалка</span>
+        </button>
+
+        <button id="headerProgressBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono-code surface-alt" title="Общий прогресс по курсу">
           <span class="w-1.5 h-1.5 rounded-full" style="background: var(--ok);"></span>
           <span id="headerProgressText">0 / 120</span>
         </button>
+
         <button id="themeToggleBtn" type="button" class="btn-secondary p-1.5 rounded-md" aria-label="Переключить тему" title="Светлая / тёмная тема">
           <svg id="themeIconSun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
           <svg id="themeIconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -244,17 +269,22 @@
   <!-- Footer -->
   <footer class="no-print border-t border-hair mt-auto pb-16 md:pb-0" style="background: var(--surface);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-muted">
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
         <span class="font-mono-code font-medium" style="color: var(--text-sec);">pytless.cv</span>
-        <span>Python 3 · 12 модулей · 120 уроков · Финальный экзамен</span>
+        <span>Python 3 · 12 модулей · 120 уроков · Сертификационный экзамен</span>
       </div>
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-4 flex-wrap">
+        <button id="exportProgressBtn" type="button" class="hover:underline">Экспорт прогресса</button>
+        <label class="hover:underline cursor-pointer">
+          Импорт
+          <input id="importProgressInput" type="file" accept="application/json,.json" class="hidden" />
+        </label>
         <button id="resetProgressBtn" type="button" class="hover:underline">Сбросить прогресс</button>
       </div>
     </div>
   </footer>
 
-  <!-- Modal -->
+  <!-- Confirm Modal -->
   <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(9, 9, 11, 0.55);">
     <div class="surface rounded-xl max-w-md w-full p-5 shadow-xl">
       <h3 id="modalTitle" class="text-base font-semibold"></h3>
@@ -263,6 +293,32 @@
         <button id="modalCancel" type="button" class="btn-secondary px-3.5 py-1.5 rounded-md text-sm">Отмена</button>
         <button id="modalConfirm" type="button" class="btn-primary px-3.5 py-1.5 rounded-md text-sm font-medium">Подтвердить</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div id="cmdPaletteBackdrop" class="fixed inset-0 z-50 hidden items-start justify-center p-4 pt-16 sm:pt-24" style="background: rgba(9, 9, 11, 0.55);">
+    <div class="surface rounded-xl max-w-xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-hair">
+        <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="cmdPaletteInput" type="text" placeholder="Поиск по 120 урокам: номер, тема, метод (например: 015, dict, SQL)..." class="w-full bg-transparent text-sm focus:outline-none" style="color: var(--text);" />
+        <button id="cmdPaletteClose" type="button" class="kbd">ESC</button>
+      </div>
+      <div id="cmdPaletteResults" class="max-h-80 overflow-y-auto divide-y divide-[var(--border)]"></div>
+    </div>
+  </div>
+
+  <!-- Python 3 Cheatsheet Modal -->
+  <div id="cheatsheetBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6" style="background: rgba(9, 9, 11, 0.55);">
+    <div class="surface rounded-xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-hair shrink-0">
+        <div>
+          <h3 class="text-base font-semibold">Шпаргалка Python 3</h3>
+          <p class="text-xs text-muted">Ключевой синтаксис всегда под рукой</p>
+        </div>
+        <button id="cheatsheetClose" type="button" class="btn-secondary px-2.5 py-1 rounded-md text-xs">Закрыть</button>
+      </div>
+      <div id="cheatsheetBody" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
   </div>
 
@@ -1143,6 +1199,12 @@
       ord: ([s]) => s.charCodeAt(0),
       chr: ([n]) => String.fromCharCode(n),
       pow: ([a, b]) => Math.pow(a, b),
+      divmod: ([a, b]) => {
+        if (b === 0) throw new PyError('ZeroDivisionError', 'деление на ноль');
+        return [Math.floor(a / b), ((a % b) + b) % b];
+      },
+      map: ([fn, it]) => pyIter(it).map(x => callCallable(fn, [x], {})),
+      filter: ([fn, it]) => pyIter(it).filter(x => fn === null ? pyTruthy(x) : pyTruthy(callCallable(fn, [x], {}))),
       isinstance: ([obj, typ]) => {
         const fn = typ && typ.__builtin ? typ.__builtin : typ;
         if (fn === builtins.bool) return typeof obj === 'boolean';
@@ -1236,6 +1298,8 @@
           isdigit: () => obj.length > 0 && /^[0-9]+$/.test(obj),
           isalpha: () => obj.length > 0 && /^[a-zA-Z\u0400-\u04FF]+$/.test(obj),
           isalnum: () => obj.length > 0 && /^[a-zA-Z0-9\u0400-\u04FF]+$/.test(obj),
+          isspace: () => obj.length > 0 && /^\s+$/.test(obj),
+          zfill: ([w]) => obj.padStart(w, '0'),
         };
         if (strMethods[attr]) return { __builtin: strMethods[attr] };
       }
@@ -1263,6 +1327,13 @@
             return i;
           },
           insert: ([i, x]) => { obj.splice(i, 0, x); return null; },
+          remove: ([x]) => {
+            const i = obj.findIndex(v => pyEqual(v, x));
+            if (i === -1) throw new PyError('ValueError', 'Элемент не найден в списке');
+            obj.splice(i, 1);
+            return null;
+          },
+          clear: () => { obj.length = 0; return null; },
         };
         if (listMethods[attr]) return { __builtin: listMethods[attr] };
       }
@@ -1275,6 +1346,10 @@
           pop: ([k, def]) => obj.has(k) ? obj.delete(k) : (def !== undefined ? def : (() => { throw new PyError('KeyError', pyRepr(k)); })()),
           update: ([other]) => { for (const [k, v] of other.items()) obj.set(k, v); return null; },
           copy: () => new PyDict(obj.items()),
+          setdefault: ([k, def = null]) => {
+            if (!obj.has(k)) obj.set(k, def);
+            return obj.get(k);
+          },
         };
         if (dictMethods[attr]) return { __builtin: dictMethods[attr] };
       }
@@ -1588,7 +1663,39 @@
     'use strict';
 
     const DATA = JSON.parse(document.getElementById('courseDataJson').textContent);
-    const STORAGE_KEY = 'pytless_cv_state_v1';
+    const STORAGE_KEY = 'pytless_cv_state_v2';
+
+    const CHEATSHEET = [
+      {
+        title: 'Вывод, переменные и числа',
+        code: "name = 'Аня'\nage = 20\nprint(f'Привет, {name}! ({age})')\n# // — целое деление, % — остаток, ** — степень\nprint(17 // 5, 17 % 5, 2 ** 3)  # 3 2 8"
+      },
+      {
+        title: 'Строки и срезы',
+        code: "s = '  Python 3  '\ns.strip().lower()      # 'python 3'\ns.replace('3', '3.12') # замена\n'hello'[::-1]          # 'olleh' (разворот)\n'-'.join(['a', 'b'])   # 'a-b'"
+      },
+      {
+        title: 'Условия и циклы',
+        code: "if x > 0:\n    sign = '+'\nelif x < 0:\n    sign = '-'\nelse:\n    sign = '0'\nfor i, val in enumerate(items, start=1):\n    print(i, val)"
+      },
+      {
+        title: 'Списки, словари и множества',
+        code: "nums = [1, 2, 3]; nums.append(4)\nevens = [x * x for x in nums if x % 2 == 0]\nd = {'a': 1}; d.get('b', 0)  # 0\nunique = set([1, 2, 2, 3])   # {1, 2, 3}"
+      },
+      {
+        title: 'Функции и lambda',
+        code: "def add(a, b=0):\n    return a + b\n\nsorted(words, key=len)\nsorted(pairs, key=lambda p: p[1])"
+      },
+      {
+        title: 'Исключения',
+        code: "try:\n    val = int(raw)\nexcept ValueError:\n    val = 0"
+      }
+    ];
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
 
     function loadState() {
       const defaults = {
@@ -1600,25 +1707,32 @@
         statusFilter: 'all',
         moduleFilter: 'all',
         collapsedModules: {},
-        progress: {}, // { [lessonId]: { theory: bool, quiz: bool, practice: bool, code: string } }
-        quizAnswers: {}, // { [lessonId]: { [qIdx]: optIdx } }
+        bookmarks: {}, // { [lessonId]: true }
+        notes: {},     // { [lessonId]: string }
+        streak: { days: 0, lastDate: null },
+        progress: {},  // { [lessonId]: { theory, quiz, practice, code } }
+        quizAnswers: {},
         exam: {
           status: 'idle', // idle | active | finished
           studentName: '',
+          nameError: '',
           startedAt: null,
-          remainingSec: 45 * 60,
+          endsAt: null,
           currentIdx: 0,
-          answers: {}, // { [qId]: optIdx | { code, passed, results } }
+          flagged: {},
+          answers: {},
+          reviewFilter: 'all',
           lastResult: null
         }
       };
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pytless_cv_state_v1');
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
         return {
           ...defaults,
           ...parsed,
+          streak: { ...defaults.streak, ...(parsed.streak || {}) },
           exam: { ...defaults.exam, ...(parsed.exam || {}) }
         };
       } catch (_) {
@@ -1627,14 +1741,27 @@
     }
 
     const state = loadState();
+    const practiceOutputCache = {}; // in-memory test output per lessonId
     let examTimerId = null;
     let toastTimerId = null;
     let modalResolve = null;
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (_) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function touchStreak() {
+      const today = todayKey();
+      if (state.streak.lastDate === today) return;
+      if (state.streak.lastDate) {
+        const prev = new Date(state.streak.lastDate + 'T00:00:00');
+        const cur = new Date(today + 'T00:00:00');
+        const diffDays = Math.round((cur - prev) / 86400000);
+        state.streak.days = diffDays === 1 ? (state.streak.days + 1) : 1;
+      } else {
+        state.streak.days = 1;
+      }
+      state.streak.lastDate = today;
     }
 
     function showToast(msg) {
@@ -1719,8 +1846,7 @@
               if (line[j] === '\\') j++;
               j++;
             }
-            const tok = line.slice(i, j + 1);
-            out += '<span class="tok-str">' + escHtml(tok) + '</span>';
+            out += '<span class="tok-str">' + escHtml(line.slice(i, j + 1)) + '</span>';
             i = j + 1;
             continue;
           }
@@ -1770,7 +1896,15 @@
         if (p.practice) practice++;
         if (p.theory && p.quiz && p.practice) full++;
       }
-      return { theory, quiz, practice, full, total: DATA.lessons.length };
+      const examXp = (state.exam.lastResult && state.exam.lastResult.passed) ? 300 : 0;
+      const xp = theory * 10 + quiz * 15 + practice * 25 + examXp;
+      let rank = 'Новичок';
+      if (xp >= 4800) rank = 'Senior Python';
+      else if (xp >= 2800) rank = 'Middle';
+      else if (xp >= 1200) rank = 'Junior';
+      else if (xp >= 300) rank = 'Стажёр';
+      const bookmarksCount = Object.values(state.bookmarks || {}).filter(Boolean).length;
+      return { theory, quiz, practice, full, total: DATA.lessons.length, xp, rank, bookmarksCount };
     }
 
     function nextIncompleteLessonId() {
@@ -1787,12 +1921,24 @@
       document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
     }
 
+    function updateDocumentTitle() {
+      if (state.view === 'lesson') {
+        const l = DATA.lessons.find(x => x.id === state.currentLessonId);
+        document.title = l ? `Урок ${pad3(l.id)}: ${l.title} — pytless.cv` : 'Урок — pytless.cv';
+      } else if (state.view === 'exam') {
+        document.title = 'Финальный экзамен — pytless.cv';
+      } else {
+        document.title = 'pytless.cv — Курс Python 3: 120 уроков, практика и экзамен';
+      }
+    }
+
     function updateHeader() {
       const stats = computeStats();
       document.getElementById('headerProgressText').textContent = `${stats.full} / ${stats.total}`;
       document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.nav === state.view);
       });
+      updateDocumentTitle();
     }
 
     function buildPath(view, lessonId) {
@@ -1847,7 +1993,22 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
+    // --- Validation for Full Name in Exam ---
+    function validateFullName(raw) {
+      const clean = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!clean) return 'Введите имя и фамилию перед началом экзамена.';
+      const parts = clean.split(' ');
+      if (parts.length < 2) return 'Укажите и имя, и фамилию через пробел (например: Алексей Смирнов).';
+      if (parts.some(p => p.length < 2)) return 'Имя и фамилия должны содержать минимум по 2 буквы.';
+      if (!/^[a-zA-Zа-яА-ЯёЁ\s-]+$/.test(clean)) return 'Используйте только буквы (кириллица или латиница).';
+      return '';
+    }
+
     // --- Test Runner Helper ---
+    function formatArgs(args) {
+      return args.map(a => window.PyRunner.pyRepr(window.PyRunner.toPyValue(a))).join(', ');
+    }
+
     function formatTestTitle(practice, t) {
       const mode = practice.mode || 'fn';
       if (mode === 'stdout') return t.label || 'Вывод print()';
@@ -1897,8 +2058,79 @@
       return { allPassed, results };
     }
 
-    function formatArgs(args) {
-      return args.map(a => window.PyRunner.pyRepr(window.PyRunner.toPyValue(a))).join(', ');
+    // --- Command Palette (Ctrl+K) ---
+    function openCmdPalette() {
+      const bd = document.getElementById('cmdPaletteBackdrop');
+      const inp = document.getElementById('cmdPaletteInput');
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+      inp.value = '';
+      renderCmdResults('');
+      setTimeout(() => inp.focus(), 20);
+    }
+
+    function closeCmdPalette() {
+      const bd = document.getElementById('cmdPaletteBackdrop');
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
+    }
+
+    function renderCmdResults(query) {
+      const q = query.trim().toLowerCase();
+      const box = document.getElementById('cmdPaletteResults');
+      const matches = DATA.lessons.filter(l => {
+        if (!q) return true;
+        const mod = DATA.modules.find(m => m.id === l.module);
+        return `${pad3(l.id)} ${l.title} ${mod ? mod.title : ''}`.toLowerCase().includes(q);
+      }).slice(0, 12);
+
+      if (!matches.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-muted">Ничего не найдено по запросу «${escHtml(query)}»</div>`;
+        return;
+      }
+
+      box.innerHTML = matches.map(l => {
+        const mod = DATA.modules.find(m => m.id === l.module);
+        const done = isLessonComplete(l.id);
+        return `
+          <button type="button" data-cmd-lesson="${l.id}" class="w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[var(--surface-alt)] transition-colors">
+            <div class="min-w-0">
+              <div class="text-sm font-medium truncate"><span class="font-mono-code text-xs text-muted mr-2">${pad3(l.id)}</span>${escHtml(l.title)}</div>
+              <div class="text-[11px] text-muted truncate">Модуль ${pad2(mod.id)} · ${escHtml(mod.title)}</div>
+            </div>
+            ${done ? `<span class="text-[11px] font-mono-code px-1.5 py-0.5 rounded shrink-0" style="background: var(--ok-soft); color: var(--ok);">✓</span>` : `<span class="text-xs text-muted shrink-0">→</span>`}
+          </button>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-cmd-lesson]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeCmdPalette();
+          setView('lesson', Number(btn.dataset.cmdLesson));
+        });
+      });
+    }
+
+    // --- Cheatsheet Modal ---
+    function openCheatsheet() {
+      const bd = document.getElementById('cheatsheetBackdrop');
+      const body = document.getElementById('cheatsheetBody');
+      body.innerHTML = CHEATSHEET.map(c => `
+        <div class="surface-alt rounded-lg overflow-hidden">
+          <div class="px-3.5 py-2 text-xs font-semibold border-b border-hair">${escHtml(c.title)}</div>
+          <div class="code-block rounded-none border-0">
+            <pre class="font-mono-code text-xs"><code>${highlightPython(c.code)}</code></pre>
+          </div>
+        </div>
+      `).join('');
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+    }
+
+    function closeCheatsheet() {
+      const bd = document.getElementById('cheatsheetBackdrop');
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
     }
 
     // --- Render: Curriculum View ---
@@ -1906,7 +2138,6 @@
       const stats = computeStats();
       const pct = Math.round((stats.full / stats.total) * 100);
       const nextId = nextIncompleteLessonId();
-      const nextLesson = DATA.lessons.find(l => l.id === nextId);
       const q = state.search.trim().toLowerCase();
 
       const moduleOptions = DATA.modules.map(m =>
@@ -1925,6 +2156,7 @@
           const done = isLessonComplete(l.id);
           if (state.statusFilter === 'done' && !done) return false;
           if (state.statusFilter === 'todo' && done) return false;
+          if (state.statusFilter === 'saved' && !state.bookmarks[l.id]) return false;
           if (q) {
             const hay = `${pad3(l.id)} ${l.title} ${mod.title}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -1934,27 +2166,33 @@
 
         if (filtered.length === 0) continue;
         matchedTotal += filtered.length;
-        const collapsed = Boolean(state.collapsedModules[mod.id]) && !q;
+        const collapsed = Boolean(state.collapsedModules[mod.id]) && !q && state.statusFilter === 'all';
 
         const rows = filtered.map(l => {
           const p = state.progress[l.id] || {};
           const done = p.theory && p.quiz && p.practice;
           const isCur = l.id === state.currentLessonId;
+          const isBookmarked = Boolean(state.bookmarks[l.id]);
           return `
-            <button type="button" data-open-lesson="${l.id}" class="w-full text-left px-4 py-3 flex items-center justify-between gap-3 border-t border-hair hover:bg-[var(--surface-alt)] transition-colors ${isCur ? 'bg-[var(--accent-soft)]' : ''}">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="font-mono-code text-xs px-1.5 py-0.5 rounded ${done ? 'font-semibold' : 'text-muted'}" style="${done ? 'background: var(--ok-soft); color: var(--ok);' : ''}">${pad3(l.id)}</span>
-                <span class="text-sm font-medium truncate">${escHtml(l.title)}</span>
-              </div>
-              <div class="flex items-center gap-3 shrink-0">
-                <span class="hidden md:inline text-xs text-muted tabular">${l.time} мин</span>
-                <div class="flex items-center gap-1" title="Теория · Тест · Практика">
-                  <span class="w-5 h-5 rounded text-[10px] font-mono-code inline-flex items-center justify-center border" style="${p.theory ? 'background: var(--ok-soft); color: var(--ok); border-color: transparent;' : 'border-color: var(--border); color: var(--text-muted);'}">Т</span>
-                  <span class="w-5 h-5 rounded text-[10px] font-mono-code inline-flex items-center justify-center border" style="${p.quiz ? 'background: var(--ok-soft); color: var(--ok); border-color: transparent;' : 'border-color: var(--border); color: var(--text-muted);'}">?</span>
-                  <span class="w-5 h-5 rounded text-[10px] font-mono-code inline-flex items-center justify-center border" style="${p.practice ? 'background: var(--ok-soft); color: var(--ok); border-color: transparent;' : 'border-color: var(--border); color: var(--text-muted);'}">&lt;&gt;</span>
+            <div class="flex items-center border-t border-hair hover:bg-[var(--surface-alt)] transition-colors ${isCur ? 'bg-[var(--accent-soft)]' : ''}">
+              <button type="button" data-open-lesson="${l.id}" class="flex-1 text-left px-4 py-3 flex items-center justify-between gap-3 min-w-0">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="font-mono-code text-xs px-1.5 py-0.5 rounded shrink-0 ${done ? 'font-semibold' : 'text-muted'}" style="${done ? 'background: var(--ok-soft); color: var(--ok);' : ''}">${pad3(l.id)}</span>
+                  <span class="text-sm font-medium truncate">${escHtml(l.title)}</span>
                 </div>
-              </div>
-            </button>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="hidden md:inline text-xs text-muted tabular">${l.time} мин</span>
+                  <div class="flex items-center gap-1" title="Теория · Тест · Практика">
+                    <span class="w-5 h-5 rounded text-[10px] font-mono-code inline-flex items-center justify-center border" style="${p.theory ? 'background: var(--ok-soft); color: var(--ok); border-color: transparent;' : 'border-color: var(--border); color: var(--text-muted);'}">Т</span>
+                    <span class="w-5 h-5 rounded text-[10px] font-mono-code inline-flex items-center justify-center border" style="${p.quiz ? 'background: var(--ok-soft); color: var(--ok); border-color: transparent;' : 'border-color: var(--border); color: var(--text-muted);'}">?</span>
+                    <span class="w-5 h-5 rounded text-[10px] font-mono-code inline-flex items-center justify-center border" style="${p.practice ? 'background: var(--ok-soft); color: var(--ok); border-color: transparent;' : 'border-color: var(--border); color: var(--text-muted);'}">&lt;&gt;</span>
+                  </div>
+                </div>
+              </button>
+              <button type="button" data-bookmark="${l.id}" class="px-3 py-3 text-sm shrink-0 transition-colors" style="color: ${isBookmarked ? 'var(--warn)' : 'var(--text-muted)'};" title="${isBookmarked ? 'Убрать из избранного' : 'В избранное'}" aria-label="Закладка">
+                ${isBookmarked ? '★' : '☆'}
+              </button>
+            </div>
           `;
         }).join('');
 
@@ -1962,7 +2200,7 @@
           <section class="surface rounded-xl overflow-hidden">
             <button type="button" data-toggle-module="${mod.id}" class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-alt)] transition-colors">
               <div class="min-w-0">
-                <div class="flex items-center gap-2.5 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-mono-code text-xs font-semibold" style="color: var(--accent);">МОДУЛЬ ${pad2(mod.id)}</span>
                   <span class="text-xs px-2 py-0.5 rounded-full surface-alt text-sec">${escHtml(mod.level)}</span>
                 </div>
@@ -1985,24 +2223,24 @@
       }
 
       if (!modulesHtml) {
-        modulesHtml = `<div class="surface rounded-xl p-8 text-center text-sm text-sec">По вашему запросу уроки не найдены. Попробуйте сбросить фильтры.</div>`;
+        modulesHtml = `<div class="surface rounded-xl p-8 text-center text-sm text-sec">По выбранному фильтру уроки не найдены.</div>`;
       }
 
       return `
         <div class="space-y-6">
-          <!-- Course Header / Dashboard -->
+          <!-- Course Dashboard -->
           <section class="surface rounded-xl p-5 sm:p-6">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div class="max-w-2xl">
-                <div class="flex items-center gap-2 text-xs font-mono-code text-muted">
+                <div class="flex items-center gap-2 text-xs font-mono-code text-muted flex-wrap">
                   <span>PYTHON 3.12+</span>
                   <span>·</span>
                   <span>120 УРОКОВ</span>
                   <span>·</span>
-                  <span>ЭКЗАМЕН И СЕРТИФИКАТ</span>
+                  <span>${escHtml(stats.rank.toUpperCase())}</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1.5">Курс Python с нуля до профи</h1>
-                <p class="text-sm text-sec mt-1.5">Пошаговая программа от самого первого <code class="inline-code">print()</code> и переменных до ООП, алгоритмов, асинхронности, SQL и тестирования. В каждом уроке — понятная теория, тест и практика с автопроверкой.</p>
+                <p class="text-sm text-sec mt-1.5">Пошаговая программа от первого <code class="inline-code">print()</code> до ООП, алгоритмов, асинхронности, SQL и продакшн-тестирования. В каждом уроке — подробная теория, тест и практика с автопроверкой.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                 <button id="continueCourseBtn" type="button" class="btn-primary px-4 py-2.5 rounded-lg text-sm font-medium inline-flex items-center gap-2">
@@ -2015,7 +2253,7 @@
               </div>
             </div>
 
-            <!-- Progress Strip -->
+            <!-- Metrics Strip -->
             <div class="mt-6 pt-5 border-t border-hair">
               <div class="flex items-center justify-between text-xs mb-2">
                 <span class="font-medium">Общий прогресс курса</span>
@@ -2024,22 +2262,26 @@
               <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--surface-alt);">
                 <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: var(--accent);"></div>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4">
                 <div class="surface-alt rounded-lg px-3.5 py-2.5">
                   <div class="text-xs text-muted">Теория</div>
                   <div class="font-mono-code text-base font-semibold mt-0.5">${stats.theory} <span class="text-xs font-normal text-muted">/ 120</span></div>
-                </div>
-                <div class="surface-alt rounded-lg px-3.5 py-2.5">
-                  <div class="text-xs text-muted">Тесты</div>
-                  <div class="font-mono-code text-base font-semibold mt-0.5">${stats.quiz} <span class="text-xs font-normal text-muted">/ 120</span></div>
                 </div>
                 <div class="surface-alt rounded-lg px-3.5 py-2.5">
                   <div class="text-xs text-muted">Практика</div>
                   <div class="font-mono-code text-base font-semibold mt-0.5">${stats.practice} <span class="text-xs font-normal text-muted">/ 120</span></div>
                 </div>
                 <div class="surface-alt rounded-lg px-3.5 py-2.5">
+                  <div class="text-xs text-muted">Опыт · Ранг</div>
+                  <div class="font-mono-code text-base font-semibold mt-0.5">${stats.xp} <span class="text-xs font-normal text-muted">XP</span></div>
+                </div>
+                <div class="surface-alt rounded-lg px-3.5 py-2.5">
+                  <div class="text-xs text-muted">Серия дней</div>
+                  <div class="font-mono-code text-base font-semibold mt-0.5">${state.streak.days} <span class="text-xs font-normal text-muted">дн.</span></div>
+                </div>
+                <div class="surface-alt rounded-lg px-3.5 py-2.5 col-span-2 sm:col-span-1">
                   <div class="text-xs text-muted">Экзамен</div>
-                  <div class="font-mono-code text-base font-semibold mt-0.5">${state.exam.lastResult ? `${state.exam.lastResult.pct}%` : 'Не сдан'}</div>
+                  <div class="font-mono-code text-base font-semibold mt-0.5" style="${state.exam.lastResult && state.exam.lastResult.passed ? 'color: var(--ok);' : ''}">${state.exam.lastResult ? `${state.exam.lastResult.pct}%` : 'Не сдан'}</div>
                 </div>
               </div>
             </div>
@@ -2048,7 +2290,7 @@
           <!-- Filter Bar -->
           <section class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             <div class="relative flex-1 max-w-md">
-              <input id="searchInput" type="search" value="${escHtml(state.search)}" placeholder="Поиск по 120 урокам (например: декораторы, SQL, 042)..." class="w-full pl-9 pr-3 py-2 rounded-lg text-sm surface focus:outline-none" style="color: var(--text);" />
+              <input id="searchInput" type="search" value="${escHtml(state.search)}" placeholder="Поиск по 120 урокам (например: списки, SQL, 015)..." class="w-full pl-9 pr-3 py-2 rounded-lg text-sm surface focus:outline-none" style="color: var(--text);" />
               <svg class="w-4 h-4 text-muted absolute left-3 top-2.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2056,16 +2298,17 @@
                 ${[
                   ['all', 'Все'],
                   ['todo', 'В работе'],
-                  ['done', 'Пройдено']
+                  ['done', 'Пройдено'],
+                  ['saved', `★ ${stats.bookmarksCount}`]
                 ].map(([val, lbl]) => `
-                  <button type="button" data-status-filter="${val}" class="px-3 py-1.5 text-xs rounded-md transition-colors ${state.statusFilter === val ? 'surface font-medium shadow-sm' : 'text-sec'}">${lbl}</button>
+                  <button type="button" data-status-filter="${val}" class="px-2.5 sm:px-3 py-1.5 text-xs rounded-md transition-colors ${state.statusFilter === val ? 'surface font-medium shadow-sm' : 'text-sec'}">${lbl}</button>
                 `).join('')}
               </div>
               <select id="moduleFilterSelect" class="surface rounded-lg px-3 py-1.5 text-xs sm:text-sm focus:outline-none" style="color: var(--text);">
                 <option value="all">Все модули (12)</option>
                 ${moduleOptions}
               </select>
-              <span class="text-xs font-mono-code text-muted ml-1">Показано: ${matchedTotal}</span>
+              <span class="text-xs font-mono-code text-muted ml-1">Найдено: ${matchedTotal}</span>
             </div>
           </section>
 
@@ -2078,24 +2321,49 @@
     }
 
     // --- Render: Lesson Workspace ---
+    function renderTheoryParagraph(p) {
+      const isMistake = p.startsWith('Частая ошибка') || p.startsWith('Ловушка') || p.startsWith('Важная ловушка');
+      if (isMistake) {
+        return `
+          <div class="rounded-lg p-3.5 border text-sm" style="background: var(--err-soft); border-color: var(--border);">
+            <div class="font-semibold text-[11px] uppercase tracking-wider mb-1" style="color: var(--err);">Частая ошибка</div>
+            <p class="text-sm leading-relaxed">${formatInline(p)}</p>
+          </div>
+        `;
+      }
+      return `<p class="text-sm sm:text-[15px] leading-relaxed">${formatInline(p)}</p>`;
+    }
+
     function renderLesson() {
       const lesson = DATA.lessons.find(l => l.id === state.currentLessonId) || DATA.lessons[0];
       const mod = DATA.modules.find(m => m.id === lesson.module);
+      const modLessons = DATA.lessons.filter(l => l.module === mod.id);
       const prog = getLessonProgress(lesson.id);
       const savedAnswers = state.quizAnswers[lesson.id] || {};
       const codeVal = prog.code !== null ? prog.code : lesson.practice.starter;
       const lineCount = Math.max(8, codeVal.split('\n').length);
       const lineNumbers = Array.from({ length: lineCount }, (_, i) => i + 1).join('\n');
-
+      const isBookmarked = Boolean(state.bookmarks[lesson.id]);
+      const noteText = state.notes[lesson.id] || '';
       const quizCorrectCount = lesson.quiz.filter((q, idx) => savedAnswers[idx] === q.ans).length;
+
+      // Module mini-stepper (10 dots/buttons for current module)
+      const stepperHtml = modLessons.map(ml => {
+        const done = isLessonComplete(ml.id);
+        const isCur = ml.id === lesson.id;
+        let style = 'border-color: var(--border); color: var(--text-muted);';
+        if (isCur) style = 'background: var(--accent); color: #fff; border-color: var(--accent);';
+        else if (done) style = 'background: var(--ok-soft); color: var(--ok); border-color: transparent;';
+        return `<button type="button" data-jump-lesson="${ml.id}" title="${pad3(ml.id)}. ${escHtml(ml.title)}" class="h-7 min-w-[30px] px-1.5 rounded border text-[11px] font-mono-code font-medium transition-colors" style="${style}">${pad3(ml.id)}</button>`;
+      }).join('');
 
       const theoryHtml = `
         <div class="space-y-4">
-          ${lesson.theory.map(p => `<p class="text-sm sm:text-[15px] leading-relaxed">${formatInline(p)}</p>`).join('')}
+          ${lesson.theory.map(renderTheoryParagraph).join('')}
 
           <div class="code-block">
             <div class="flex items-center justify-between px-3.5 py-2 border-b text-xs" style="border-color: var(--code-border); color: #9CA3AF;">
-              <span class="font-mono-code">example_${pad3(lesson.id)}.py</span>
+              <span class="font-mono-code">lesson_${pad3(lesson.id)}.py</span>
               <div class="flex items-center gap-3">
                 <button id="copyExampleBtn" type="button" class="hover:text-white transition-colors">Копировать</button>
                 <button id="loadExampleBtn" type="button" class="hover:text-white transition-colors">В редактор</button>
@@ -2105,13 +2373,24 @@
           </div>
 
           <div class="rounded-lg p-3.5 border text-sm" style="background: var(--warn-soft); border-color: var(--border);">
-            <div class="font-semibold text-xs uppercase tracking-wider mb-1" style="color: var(--warn);">На заметку</div>
+            <div class="font-semibold text-[11px] uppercase tracking-wider mb-1" style="color: var(--warn);">Главное из урока</div>
             <p class="text-sec text-sm leading-relaxed">${formatInline(lesson.note)}</p>
           </div>
 
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+          <!-- Personal Notes Accordion -->
+          <div class="surface-alt rounded-lg overflow-hidden">
+            <button id="toggleNotesBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-medium text-sec hover:text-[var(--text)]">
+              <span>Личные заметки к уроку ${noteText.trim() ? '· есть запись' : ''}</span>
+              <span class="font-mono-code text-muted">+</span>
+            </button>
+            <div id="notesBox" class="${noteText.trim() ? '' : 'hidden'} px-3.5 pb-3.5">
+              <textarea id="lessonNotesInput" rows="3" placeholder="Запишите важную мысль, команду или вопрос для себя — сохраняется автоматически..." class="w-full rounded-md p-2.5 text-xs surface focus:outline-none" style="color: var(--text);">${escHtml(noteText)}</textarea>
+            </div>
+          </div>
+
+          <div class="pt-1 flex flex-wrap items-center justify-between gap-2.5">
             <button id="toggleTheoryDoneBtn" type="button" class="${prog.theory ? 'btn-secondary' : 'btn-primary'} px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2">
-              <span>${prog.theory ? '✓ Теория отмечена пройденной' : 'Отметить теорию прочитанной'}</span>
+              <span>${prog.theory ? '✓ Теория пройдена' : 'Отметить теорию прочитанной'}</span>
             </button>
             <button id="switchToQuizBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-lg text-sm">
               Перейти к тесту →
@@ -2168,17 +2447,30 @@
         </div>
       `;
 
+      const defaultOutputHtml = lesson.practice.mode === 'stdout'
+        ? 'Нажмите «Проверить тесты», чтобы проверить вывод команды <strong>print()</strong>.'
+        : lesson.practice.mode === 'var'
+          ? `Нажмите «Проверить тесты», чтобы проверить значение переменной <strong>${escHtml(lesson.practice.varName)}</strong> на ${lesson.practice.tests.length} наборах данных.`
+          : `Нажмите «Проверить тесты», чтобы прогнать решение на ${lesson.practice.tests.length} автотестах для функции <strong>${escHtml(lesson.practice.fn)}()</strong>.`;
+
       return `
         <div class="space-y-4">
           <!-- Top Lesson Context Bar -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <button id="backToCurriculumBtn" type="button" class="btn-secondary px-2.5 py-1.5 rounded-md text-xs shrink-0">← Программа</button>
-              <span class="text-xs font-mono-code text-muted truncate">Модуль ${pad2(mod.id)} · Урок ${pad3(lesson.id)} / 120</span>
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button id="backToCurriculumBtn" type="button" class="btn-secondary px-2.5 py-1.5 rounded-md text-xs shrink-0">← Программа</button>
+                <span class="text-xs font-mono-code text-muted truncate">Модуль ${pad2(mod.id)} · ${pad3(lesson.id)}/120</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="lessonBookmarkBtn" type="button" class="btn-secondary px-2.5 py-1.5 rounded-md text-xs" style="color: ${isBookmarked ? 'var(--warn)' : 'var(--text-sec)'};" title="Добавить в избранное">${isBookmarked ? '★' : '☆'}</button>
+                <button id="prevLessonBtn" type="button" ${lesson.id <= 1 ? 'disabled' : ''} class="btn-secondary px-2.5 sm:px-3 py-1.5 rounded-md text-xs disabled:opacity-40" title="Alt + ←">← Пред.</button>
+                <button id="nextLessonBtn" type="button" ${lesson.id >= 120 ? 'disabled' : ''} class="btn-secondary px-2.5 sm:px-3 py-1.5 rounded-md text-xs disabled:opacity-40" title="Alt + →">След. →</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="prevLessonBtn" type="button" ${lesson.id <= 1 ? 'disabled' : ''} class="btn-secondary px-3 py-1.5 rounded-md text-xs disabled:opacity-40">← Пред.</button>
-              <button id="nextLessonBtn" type="button" ${lesson.id >= 120 ? 'disabled' : ''} class="btn-secondary px-3 py-1.5 rounded-md text-xs disabled:opacity-40">След. →</button>
+            <!-- Module Stepper -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              ${stepperHtml}
             </div>
           </div>
 
@@ -2202,12 +2494,13 @@
               <div class="p-4 sm:p-5 border-b border-hair">
                 <div class="flex items-center gap-2 text-xs text-muted flex-wrap">
                   <span class="font-mono-code font-semibold" style="color: var(--accent);">#${pad3(lesson.id)}</span>
+                  <span class="px-2 py-0.5 rounded-full surface-alt text-[11px]">${escHtml(mod.level)}</span>
                   <span>·</span>
                   <span>${escHtml(mod.title)}</span>
                   <span>·</span>
                   <span>${lesson.time} мин</span>
                 </div>
-                <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-1">${escHtml(lesson.title)}</h1>
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-1.5">${escHtml(lesson.title)}</h1>
 
                 <div class="hidden lg:inline-flex mt-4 rounded-lg p-0.5 surface-alt">
                   <button type="button" data-lesson-tab="theory" class="px-3.5 py-1.5 rounded-md text-xs font-medium ${state.lessonTab !== 'quiz' ? 'surface shadow-sm' : 'text-sec'}">
@@ -2226,23 +2519,22 @@
 
             <!-- Right: Practice IDE -->
             <div class="lg:col-span-6 surface rounded-xl overflow-hidden lg:sticky lg:top-20 ${state.lessonTab !== 'practice' ? 'hidden lg:block' : ''}">
-              <div class="px-5 py-4 border-b border-hair flex items-center justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-mono-code uppercase tracking-wider text-muted">Практика</span>
-                    ${prog.practice ? `<span class="text-[11px] font-mono-code px-2 py-0.5 rounded-full font-medium" style="background: var(--ok-soft); color: var(--ok);">Решено</span>` : ''}
-                  </div>
-                  <p class="text-sm mt-1 leading-relaxed">${formatInline(lesson.practice.prompt)}</p>
+              <div class="px-4 sm:px-5 py-4 border-b border-hair">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-mono-code uppercase tracking-wider text-muted">Практическое задание</span>
+                  ${prog.practice ? `<span class="text-[11px] font-mono-code px-2 py-0.5 rounded-full font-medium" style="background: var(--ok-soft); color: var(--ok);">✓ Решено</span>` : ''}
                 </div>
+                <p class="text-sm mt-1.5 leading-relaxed">${formatInline(lesson.practice.prompt)}</p>
               </div>
 
               <div class="p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5">
                     <button id="toggleHintBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-md">Подсказка</button>
                     <button id="toggleSolBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-md">Решение</button>
+                    <button id="lessonCheatsheetBtn" type="button" class="btn-secondary px-2.5 py-1 rounded-md">Шпаргалка</button>
                   </div>
-                  <button id="resetCodeBtn" type="button" class="text-muted hover:underline">Сбросить код</button>
+                  <button id="resetCodeBtn" type="button" class="text-muted hover:underline">Сбросить</button>
                 </div>
 
                 <div id="hintBox" class="hidden rounded-lg p-3 text-xs border" style="background: var(--surface-alt); border-color: var(--border); color: var(--text-sec);">
@@ -2277,12 +2569,7 @@
 
                 <!-- Output / Test Results Panel -->
                 <div id="practiceOutput" class="rounded-lg border p-3.5 text-xs font-mono-code" style="background: var(--surface-alt); border-color: var(--border); color: var(--text-sec);">
-                  ${lesson.practice.mode === 'stdout'
-                    ? 'Нажмите «Проверить тесты», чтобы проверить вывод команды <strong>print()</strong>.'
-                    : lesson.practice.mode === 'var'
-                      ? `Нажмите «Проверить тесты», чтобы проверить значение переменной <strong>${escHtml(lesson.practice.varName)}</strong> на ${lesson.practice.tests.length} наборах данных.`
-                      : `Нажмите «Проверить тесты», чтобы прогнать решение на ${lesson.practice.tests.length} автотестах для функции <strong>${escHtml(lesson.practice.fn)}()</strong>.`
-                  }
+                  ${practiceOutputCache[lesson.id] || defaultOutputHtml}
                 </div>
               </div>
             </div>
@@ -2292,7 +2579,7 @@
             <div class="surface rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <div class="text-sm font-semibold">Вы дошли до финального 120-го урока</div>
-                <p class="text-xs text-sec mt-0.5">Переходите к итоговому экзамену из 25 заданий, чтобы получить сертификат pytless.cv.</p>
+                <p class="text-xs text-sec mt-0.5">Переходите к итоговому экзамену из 25 заданий, чтобы получить именной сертификат pytless.cv.</p>
               </div>
               <button id="lesson120ExamBtn" type="button" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium shrink-0">Открыть экзамен →</button>
             </div>
@@ -2302,6 +2589,11 @@
     }
 
     // --- Render: Final Exam ---
+    function getRemainingExamSec() {
+      if (!state.exam.endsAt) return 45 * 60;
+      return Math.max(0, Math.ceil((state.exam.endsAt - Date.now()) / 1000));
+    }
+
     function formatTimer(sec) {
       const s = Math.max(0, sec);
       return `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
@@ -2336,21 +2628,27 @@
       const total = DATA.exam.length;
       const pct = Math.round((correct / total) * 100);
       const passed = pct >= 80;
+      const spentSec = state.exam.startedAt ? Math.min(45 * 60, Math.max(1, Math.round((Date.now() - state.exam.startedAt) / 1000))) : 0;
       const certId = 'PYT-' + new Date().getFullYear() + '-' + String(Math.floor(100000 + Math.random() * 900000));
 
       stopExamTimer();
+      if (passed) touchStreak();
       state.exam.status = 'finished';
+      state.exam.reviewFilter = 'all';
       state.exam.lastResult = {
+        studentName: state.exam.studentName.trim().replace(/\s+/g, ' '),
         correct,
         total,
         pct,
         passed,
+        spentSec,
         byModule,
         details,
         date: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' }),
         certId
       };
       saveState();
+      updateHeader();
       render();
     }
 
@@ -2358,10 +2656,10 @@
       stopExamTimer();
       examTimerId = setInterval(() => {
         if (state.exam.status !== 'active') { stopExamTimer(); return; }
-        state.exam.remainingSec = Math.max(0, state.exam.remainingSec - 1);
+        const rem = getRemainingExamSec();
         const timerEl = document.getElementById('examTimerDisplay');
-        if (timerEl) timerEl.textContent = formatTimer(state.exam.remainingSec);
-        if (state.exam.remainingSec <= 0) {
+        if (timerEl) timerEl.textContent = formatTimer(rem);
+        if (rem <= 0) {
           showToast('Время экзамена истекло — автоматическая проверка');
           gradeExam();
         }
@@ -2373,7 +2671,7 @@
     }
 
     function buildCertificateSvg(name, result) {
-      const displayName = (name || 'Выпускник курса Python').trim();
+      const displayName = (name || result.studentName || 'Выпускник курса Python').trim();
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" class="w-full h-auto rounded-lg border border-hair">
         <rect width="960" height="620" fill="#FFFFFF"/>
         <rect x="24" y="24" width="912" height="572" rx="8" fill="none" stroke="#E4E4E7" stroke-width="2"/>
@@ -2383,7 +2681,7 @@
         <line x1="72" y1="118" x2="888" y2="118" stroke="#E4E4E7" stroke-width="1"/>
         <text x="72" y="182" font-family="Inter, sans-serif" font-size="14" font-weight="600" letter-spacing="2.5" fill="#71717A">СЕРТИФИКАТ О ПРОХОЖДЕНИИ КУРСА</text>
         <text x="72" y="248" font-family="Inter, sans-serif" font-size="40" font-weight="700" fill="#18181B">${escHtml(displayName)}</text>
-        <text x="72" y="302" font-family="Inter, sans-serif" font-size="18" fill="#52525B">успешно завершил(а) программу «Инженерный курс Python 3» (120 уроков)</text>
+        <text x="72" y="302" font-family="Inter, sans-serif" font-size="18" fill="#52525B">успешно завершил(а) программу «Курс Python 3 с нуля до профи» (120 уроков)</text>
         <text x="72" y="332" font-family="Inter, sans-serif" font-size="18" fill="#52525B">и сдал(а) итоговый сертификационный экзамен с результатом ${result.correct} / ${result.total} (${result.pct}%).</text>
         <rect x="72" y="378" width="816" height="86" rx="6" fill="#FAFAFA" stroke="#E4E4E7"/>
         <text x="100" y="410" font-family="JetBrains Mono, monospace" font-size="12" fill="#71717A">ОХВАТ ПРОГРАММЫ</text>
@@ -2399,12 +2697,13 @@
       const stats = computeStats();
 
       if (state.exam.status === 'idle') {
+        const err = state.exam.nameError || '';
         return `
           <div class="max-w-3xl mx-auto space-y-5">
-            <section class="surface rounded-xl p-6 sm:p-8">
+            <section class="surface rounded-xl p-5 sm:p-8">
               <div class="text-xs font-mono-code uppercase tracking-wider" style="color: var(--accent);">Итоговая аттестация</div>
               <h1 class="text-2xl font-bold tracking-tight mt-1.5">Финальный экзамен курса Python 3</h1>
-              <p class="text-sm text-sec mt-2 leading-relaxed">Экзамен проверяет владение языком по всем 12 модулям курса: от модели данных и декораторов до алгоритмов, SQL и асинхронности.</p>
+              <p class="text-sm text-sec mt-2 leading-relaxed">Сертификационная проверка знаний по всем 12 модулям курса: 20 теоретических вопросов и 5 живых практических задач на программирование.</p>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
                 <div class="surface-alt rounded-lg p-3.5">
@@ -2426,15 +2725,15 @@
                   <span class="text-sec">Ваш текущий прогресс по курсу</span>
                   <span class="font-mono-code font-medium">${stats.full} / 120 уроков</span>
                 </div>
-                ${stats.full < 120 ? `
-                  <div class="text-xs text-sec p-3 rounded-lg surface-alt">
-                    Вы можете сдать экзамен прямо сейчас (например, чтобы проверить текущий уровень или протестировать платформу), даже если ещё не завершили все 120 уроков.
-                  </div>
-                ` : ''}
 
                 <div>
-                  <label for="examStudentName" class="block text-xs font-medium mb-1.5">Имя и фамилия для сертификата</label>
-                  <input id="examStudentName" type="text" value="${escHtml(state.exam.studentName)}" placeholder="Например: Алексей Смирнов" class="w-full max-w-sm px-3 py-2 rounded-lg text-sm surface focus:outline-none" style="color: var(--text);" />
+                  <label for="examStudentName" class="block text-xs font-semibold mb-1.5">
+                    Имя и фамилия <span style="color: var(--err);">*</span>
+                  </label>
+                  <input id="examStudentName" type="text" required value="${escHtml(state.exam.studentName)}" placeholder="Например: Алексей Смирнов" class="w-full max-w-md px-3.5 py-2.5 rounded-lg text-sm surface focus:outline-none" style="color: var(--text); ${err ? 'border-color: var(--err);' : ''}" />
+                  <p id="examNameError" class="text-xs mt-1.5 ${err ? '' : 'text-muted'}" style="${err ? 'color: var(--err);' : ''}">
+                    ${err || 'Обязательное поле — именно эти имя и фамилия будут вписаны в ваш сертификат.'}
+                  </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -2452,6 +2751,7 @@
         const q = DATA.exam[idx];
         const mod = DATA.modules.find(m => m.id === q.module);
         const ans = state.exam.answers[q.id];
+        const isFlagged = Boolean(state.exam.flagged && state.exam.flagged[q.id]);
         const answeredCount = DATA.exam.filter(item => {
           const a = state.exam.answers[item.id];
           if (item.type === 'mcq') return a !== undefined;
@@ -2461,9 +2761,11 @@
         const gridBtns = DATA.exam.map((item, i) => {
           const a = state.exam.answers[item.id];
           const isDone = item.type === 'mcq' ? a !== undefined : Boolean(a && a.passed);
+          const fl = Boolean(state.exam.flagged && state.exam.flagged[item.id]);
           const isCur = i === idx;
           let style = 'border-color: var(--border); color: var(--text-sec);';
           if (isCur) style = 'background: var(--accent); color: #fff; border-color: var(--accent);';
+          else if (fl) style = 'background: var(--warn-soft); color: var(--warn); border-color: var(--warn);';
           else if (isDone) style = 'background: var(--ok-soft); color: var(--ok); border-color: transparent;';
           return `<button type="button" data-exam-jump="${i}" class="h-8 rounded-md border text-xs font-mono-code font-medium transition-colors" style="${style}">${i + 1}${item.type === 'code' ? '*' : ''}</button>`;
         }).join('');
@@ -2493,7 +2795,7 @@
                 <div id="examGutter" class="editor-gutter font-mono-code">${lnums}</div>
                 <textarea id="examCodeEditor" spellcheck="false" autocomplete="off" class="editor-textarea font-mono-code">${escHtml(curCode)}</textarea>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
                 <button id="examRunCodeBtn" type="button" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">Проверить решение</button>
                 <span class="text-xs font-mono-code ${ans && ans.passed ? '' : 'text-muted'}" style="${ans && ans.passed ? 'color: var(--ok);' : ''}">
                   ${ans && ans.passed ? '✓ Все тесты пройдены' : `Функция ${q.fn}()`}
@@ -2508,10 +2810,15 @@
 
         return `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-8 surface rounded-xl p-5 sm:p-6">
-              <div class="flex items-center justify-between gap-3 pb-4 border-b border-hair">
-                <div class="text-xs font-mono-code text-muted">ЗАДАНИЕ ${idx + 1} / ${DATA.exam.length} · МОДУЛЬ ${pad2(mod.id)} (${escHtml(mod.title)})</div>
-                <span class="text-xs px-2 py-0.5 rounded surface-alt font-mono-code">${q.type === 'code' ? 'Практика' : 'Теория'}</span>
+            <div class="lg:col-span-8 surface rounded-xl p-4 sm:p-6">
+              <div class="flex items-center justify-between gap-2 pb-4 border-b border-hair flex-wrap">
+                <div class="text-xs font-mono-code text-muted">ЗАДАНИЕ ${idx + 1} / ${DATA.exam.length} · МОДУЛЬ ${pad2(mod.id)}</div>
+                <div class="flex items-center gap-2">
+                  <button id="examFlagBtn" type="button" class="btn-secondary px-2.5 py-1 rounded text-xs" style="${isFlagged ? 'background: var(--warn-soft); color: var(--warn); border-color: var(--warn);' : ''}">
+                    ${isFlagged ? '⚑ На проверке' : '⚐ Отметить'}
+                  </button>
+                  <span class="text-xs px-2 py-1 rounded surface-alt font-mono-code">${q.type === 'code' ? 'Практика' : 'Теория'}</span>
+                </div>
               </div>
 
               <h2 class="text-base sm:text-lg font-semibold mt-4 leading-snug">${formatInline(q.q)}</h2>
@@ -2526,11 +2833,11 @@
               </div>
             </div>
 
-            <aside class="lg:col-span-4 surface rounded-xl p-5 space-y-4">
+            <aside class="lg:col-span-4 surface rounded-xl p-4 sm:p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <div>
                   <div class="text-xs text-muted">Осталось времени</div>
-                  <div id="examTimerDisplay" class="font-mono-code text-2xl font-bold mt-0.5">${formatTimer(state.exam.remainingSec)}</div>
+                  <div id="examTimerDisplay" class="font-mono-code text-2xl font-bold mt-0.5">${formatTimer(getRemainingExamSec())}</div>
                 </div>
                 <div class="text-right">
                   <div class="text-xs text-muted">Выполнено</div>
@@ -2538,8 +2845,12 @@
                 </div>
               </div>
 
+              <div class="text-xs text-sec pt-2 border-t border-hair">
+                Кандидат: <strong style="color: var(--text);">${escHtml(state.exam.studentName)}</strong>
+              </div>
+
               <div>
-                <div class="text-xs text-muted mb-2">Навигация (* — практические задачи)</div>
+                <div class="text-xs text-muted mb-2">Навигация (* — код, жёлтый — отмечено)</div>
                 <div class="grid grid-cols-5 gap-1.5">${gridBtns}</div>
               </div>
 
@@ -2568,29 +2879,32 @@
         `;
       }).join('');
 
-      const reviewRows = DATA.exam.map((q, i) => {
-        const d = res.details[i];
-        return `
-          <div class="py-3 border-t border-hair flex items-start justify-between gap-3 text-sm">
-            <div>
-              <div class="font-medium"><span class="font-mono-code text-xs text-muted mr-2">#${pad2(q.id)}</span>${formatInline(q.q)}</div>
-              ${q.type === 'mcq' ? `<div class="text-xs text-sec mt-1">Верный ответ: <strong>${formatInline(q.opts[q.ans])}</strong> — ${formatInline(q.exp)}</div>` : ''}
-            </div>
-            <span class="font-mono-code text-xs px-2 py-0.5 rounded shrink-0" style="${d.ok ? 'background: var(--ok-soft); color: var(--ok);' : 'background: var(--err-soft); color: var(--err);'}">${d.ok ? 'PASS' : 'FAIL'}</span>
+      const filteredReview = DATA.exam
+        .map((q, i) => ({ q, d: res.details[i] }))
+        .filter(item => state.exam.reviewFilter === 'wrong' ? !item.d.ok : true);
+
+      const reviewRows = filteredReview.length ? filteredReview.map(({ q, d }) => `
+        <div class="py-3 border-t border-hair flex items-start justify-between gap-3 text-sm">
+          <div>
+            <div class="font-medium"><span class="font-mono-code text-xs text-muted mr-2">#${pad2(q.id)}</span>${formatInline(q.q)}</div>
+            ${q.type === 'mcq' ? `<div class="text-xs text-sec mt-1">Верный ответ: <strong>${formatInline(q.opts[q.ans])}</strong> — ${formatInline(q.exp)}</div>` : ''}
           </div>
-        `;
-      }).join('');
+          <span class="font-mono-code text-xs px-2 py-0.5 rounded shrink-0" style="${d.ok ? 'background: var(--ok-soft); color: var(--ok);' : 'background: var(--err-soft); color: var(--err);'}">${d.ok ? 'PASS' : 'FAIL'}</span>
+        </div>
+      `).join('') : `<div class="py-6 text-center text-xs text-muted">Ошибок нет — все 25 заданий выполнены верно!</div>`;
 
       return `
         <div class="max-w-4xl mx-auto space-y-6">
-          <section class="surface rounded-xl p-6">
+          <section class="surface rounded-xl p-5 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span class="text-xs font-mono-code px-2.5 py-1 rounded-full font-semibold" style="${res.passed ? 'background: var(--ok-soft); color: var(--ok);' : 'background: var(--err-soft); color: var(--err);'}">
                   ${res.passed ? 'ЭКЗАМЕН СДАН' : 'НЕ ДОБРАН ПОРОГ 80%'}
                 </span>
                 <h1 class="text-2xl font-bold mt-2">Результат: ${res.correct} из ${res.total} (${res.pct}%)</h1>
-                <p class="text-sm text-sec mt-1">${res.passed ? 'Отличная работа! Сертификат pytless.cv сформирован ниже.' : 'Изучите разбор ошибок по модулям и попробуйте сдать экзамен повторно.'}</p>
+                <p class="text-sm text-sec mt-1">
+                  Кандидат: <strong style="color: var(--text);">${escHtml(res.studentName || state.exam.studentName)}</strong> · Время: <span class="font-mono-code">${formatTimer(res.spentSec || 0)}</span>
+                </p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button id="retakeExamBtn" type="button" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">Пройти снова</button>
@@ -2605,24 +2919,29 @@
           </section>
 
           ${res.passed ? `
-            <section class="surface rounded-xl p-6 space-y-4">
+            <section class="surface rounded-xl p-5 sm:p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 class="text-base font-semibold">Сертификат pytless.cv</h2>
-                  <p class="text-xs text-sec">Можно сохранить как векторный файл SVG или распечатать в PDF.</p>
+                  <p class="text-xs text-sec">Выдан на имя <strong>${escHtml(res.studentName || state.exam.studentName)}</strong> · ID ${escHtml(res.certId)}</p>
                 </div>
                 <div class="flex items-center gap-2 no-print">
-                  <input id="certNameLive" type="text" value="${escHtml(state.exam.studentName)}" placeholder="Ваше имя" class="surface px-3 py-1.5 rounded-md text-xs" style="color: var(--text);" />
                   <button id="downloadCertBtn" type="button" class="btn-primary px-3.5 py-1.5 rounded-md text-xs font-medium">Скачать SVG</button>
-                  <button id="printCertBtn" type="button" class="btn-secondary px-3.5 py-1.5 rounded-md text-xs">Печать</button>
+                  <button id="printCertBtn" type="button" class="btn-secondary px-3.5 py-1.5 rounded-md text-xs">Печать / PDF</button>
                 </div>
               </div>
-              <div id="certPreview">${buildCertificateSvg(state.exam.studentName, res)}</div>
+              <div id="certPreview">${buildCertificateSvg(res.studentName || state.exam.studentName, res)}</div>
             </section>
           ` : ''}
 
-          <section class="surface rounded-xl p-6 no-print">
-            <h2 class="text-base font-semibold mb-3">Разбор всех 25 заданий</h2>
+          <section class="surface rounded-xl p-5 sm:p-6 no-print">
+            <div class="flex items-center justify-between gap-3 mb-3 flex-wrap">
+              <h2 class="text-base font-semibold">Разбор заданий</h2>
+              <div class="inline-flex rounded-lg p-0.5 surface-alt">
+                <button type="button" data-review-filter="all" class="px-3 py-1 rounded-md text-xs ${state.exam.reviewFilter === 'all' ? 'surface font-medium shadow-sm' : 'text-sec'}">Все (25)</button>
+                <button type="button" data-review-filter="wrong" class="px-3 py-1 rounded-md text-xs ${state.exam.reviewFilter === 'wrong' ? 'surface font-medium shadow-sm' : 'text-sec'}">Ошибки (${res.total - res.correct})</button>
+              </div>
+            </div>
             <div>${reviewRows}</div>
           </section>
         </div>
@@ -2656,11 +2975,14 @@
       });
     }
 
-    function renderPracticeOutput(el, res, fnName) {
-      if (!el) return;
+    function buildPracticeOutputHtml(res, lessonId = null) {
+      const passedCnt = res.results.filter(r => r.ok).length;
       const head = res.allPassed
-        ? `<div class="font-semibold mb-2" style="color: var(--ok);">✓ Все тесты пройдены (${res.results.length}/${res.results.length})</div>`
-        : `<div class="font-semibold mb-2" style="color: var(--err);">✕ Пройдено ${res.results.filter(r => r.ok).length} из ${res.results.length} тестов</div>`;
+        ? `<div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+            <span class="font-semibold" style="color: var(--ok);">✓ Все тесты пройдены (${res.results.length}/${res.results.length})</span>
+            ${lessonId && lessonId < 120 ? `<button type="button" data-goto-next-lesson="${lessonId + 1}" class="btn-primary px-2.5 py-1 rounded text-[11px] font-sans font-medium">Следующий урок →</button>` : ''}
+          </div>`
+        : `<div class="font-semibold mb-2" style="color: var(--err);">✕ Пройдено ${passedCnt} из ${res.results.length} тестов</div>`;
 
       const rows = res.results.map((r, i) => `
         <div class="py-2 border-t border-hair space-y-0.5">
@@ -2676,7 +2998,13 @@
         </div>
       `).join('');
 
-      el.innerHTML = head + rows;
+      return head + rows;
+    }
+
+    function bindOutputNextBtn(el) {
+      if (!el) return;
+      const btn = el.querySelector('[data-goto-next-lesson]');
+      if (btn) btn.addEventListener('click', () => setView('lesson', Number(btn.dataset.gotoNextLesson)));
     }
 
     function bindViewEvents() {
@@ -2726,6 +3054,16 @@
         document.querySelectorAll('[data-open-lesson]').forEach(btn => {
           btn.addEventListener('click', () => setView('lesson', Number(btn.dataset.openLesson)));
         });
+
+        document.querySelectorAll('[data-bookmark]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.bookmark);
+            state.bookmarks[id] = !state.bookmarks[id];
+            saveState();
+            render();
+            showToast(state.bookmarks[id] ? `Урок ${pad3(id)} добавлен в избранное` : 'Убрано из избранного');
+          });
+        });
       }
 
       if (state.view === 'lesson') {
@@ -2738,6 +3076,17 @@
         });
         document.getElementById('nextLessonBtn').addEventListener('click', () => {
           if (lesson.id < 120) setView('lesson', lesson.id + 1);
+        });
+
+        document.getElementById('lessonBookmarkBtn').addEventListener('click', () => {
+          state.bookmarks[lesson.id] = !state.bookmarks[lesson.id];
+          saveState();
+          render();
+          showToast(state.bookmarks[lesson.id] ? 'Урок в избранном' : 'Убрано из избранного');
+        });
+
+        document.querySelectorAll('[data-jump-lesson]').forEach(btn => {
+          btn.addEventListener('click', () => setView('lesson', Number(btn.dataset.jumpLesson)));
         });
 
         document.querySelectorAll('[data-lesson-tab]').forEach(btn => {
@@ -2758,13 +3107,24 @@
           showToast('Пример загружен в редактор');
         });
 
+        const toggleNotes = document.getElementById('toggleNotesBtn');
+        if (toggleNotes) toggleNotes.addEventListener('click', () => {
+          document.getElementById('notesBox').classList.toggle('hidden');
+        });
+        const notesInp = document.getElementById('lessonNotesInput');
+        if (notesInp) notesInp.addEventListener('input', e => {
+          state.notes[lesson.id] = e.target.value;
+          saveState();
+        });
+
         const theoryBtn = document.getElementById('toggleTheoryDoneBtn');
         if (theoryBtn) theoryBtn.addEventListener('click', () => {
           prog.theory = !prog.theory;
+          if (prog.theory) touchStreak();
           saveState();
           updateHeader();
           render();
-          showToast(prog.theory ? 'Теория отмечена пройденной' : 'Отметка снята');
+          showToast(prog.theory ? 'Теория пройдена (+10 XP)' : 'Отметка снята');
         });
 
         const swQuiz = document.getElementById('switchToQuizBtn');
@@ -2781,7 +3141,11 @@
             if (!state.quizAnswers[lesson.id]) state.quizAnswers[lesson.id] = {};
             state.quizAnswers[lesson.id][qi] = oi;
             const allRight = lesson.quiz.every((q, idx) => state.quizAnswers[lesson.id][idx] === q.ans);
-            if (allRight) prog.quiz = true;
+            if (allRight && !prog.quiz) {
+              prog.quiz = true;
+              touchStreak();
+              showToast('Тест сдан (+15 XP)');
+            }
             saveState();
             updateHeader();
             render();
@@ -2800,22 +3164,24 @@
         const editor = document.getElementById('codeEditor');
         const gutter = document.getElementById('editorGutter');
         const outEl = document.getElementById('practiceOutput');
+        bindOutputNextBtn(outEl);
 
         const doCheck = () => {
           const code = editor.value;
           prog.code = code;
           const res = runPracticeTests(code, lesson.practice);
-          renderPracticeOutput(outEl, res, lesson.practice.fn);
+          const html = buildPracticeOutputHtml(res, lesson.id);
+          practiceOutputCache[lesson.id] = html;
+          outEl.innerHTML = html;
+          bindOutputNextBtn(outEl);
+
           if (res.allPassed && !prog.practice) {
             prog.practice = true;
+            touchStreak();
             saveState();
             updateHeader();
-            showToast(`Урок ${pad3(lesson.id)}: практика зачтена!`);
-            // Re-render badge cleanly without losing output
-            const savedOut = outEl.innerHTML;
+            showToast(`Урок ${pad3(lesson.id)}: практика зачтена (+25 XP)!`);
             render();
-            const newOut = document.getElementById('practiceOutput');
-            if (newOut) newOut.innerHTML = savedOut;
           } else {
             saveState();
           }
@@ -2837,9 +3203,13 @@
               msg = msg ? (msg + '\n' + varLine) : varLine;
             }
             if (!msg) msg = '(нет вывода print — нажмите «Проверить тесты» для автопроверки)';
-            outEl.innerHTML = `<div class="font-semibold mb-1" style="color: var(--ok);">Выполнено без ошибок</div><pre class="whitespace-pre-wrap">${escHtml(msg)}</pre>`;
+            const html = `<div class="font-semibold mb-1" style="color: var(--ok);">Выполнено без ошибок</div><pre class="whitespace-pre-wrap">${escHtml(msg)}</pre>`;
+            practiceOutputCache[lesson.id] = html;
+            outEl.innerHTML = html;
           } catch (err) {
-            outEl.innerHTML = `<div class="font-semibold" style="color: var(--err);">${escHtml(err.message)}</div>`;
+            const html = `<div class="font-semibold" style="color: var(--err);">${escHtml(err.message)}</div>`;
+            practiceOutputCache[lesson.id] = html;
+            outEl.innerHTML = html;
           }
         });
 
@@ -2849,6 +3219,7 @@
         document.getElementById('toggleSolBtn').addEventListener('click', () => {
           document.getElementById('solBox').classList.toggle('hidden');
         });
+        document.getElementById('lessonCheatsheetBtn').addEventListener('click', openCheatsheet);
         document.getElementById('applySolBtn').addEventListener('click', () => {
           prog.code = lesson.practice.solution;
           saveState();
@@ -2857,6 +3228,7 @@
         });
         document.getElementById('resetCodeBtn').addEventListener('click', () => {
           prog.code = lesson.practice.starter;
+          delete practiceOutputCache[lesson.id];
           saveState();
           render();
         });
@@ -2868,12 +3240,38 @@
       if (state.view === 'exam') {
         if (state.exam.status === 'idle') {
           const nameInput = document.getElementById('examStudentName');
-          if (nameInput) nameInput.addEventListener('input', e => { state.exam.studentName = e.target.value; saveState(); });
+          if (nameInput) {
+            nameInput.addEventListener('input', e => {
+              state.exam.studentName = e.target.value;
+              if (state.exam.nameError) {
+                state.exam.nameError = '';
+                const errEl = document.getElementById('examNameError');
+                if (errEl) {
+                  errEl.textContent = 'Обязательное поле — именно эти имя и фамилия будут вписаны в ваш сертификат.';
+                  errEl.style.color = '';
+                  errEl.className = 'text-xs mt-1.5 text-muted';
+                }
+                nameInput.style.borderColor = '';
+              }
+              saveState();
+            });
+          }
           document.getElementById('startExamBtn').addEventListener('click', () => {
+            const err = validateFullName(state.exam.studentName);
+            if (err) {
+              state.exam.nameError = err;
+              render();
+              const inp = document.getElementById('examStudentName');
+              if (inp) inp.focus();
+              return;
+            }
+            state.exam.studentName = state.exam.studentName.trim().replace(/\s+/g, ' ');
+            state.exam.nameError = '';
             state.exam.status = 'active';
             state.exam.startedAt = Date.now();
-            state.exam.remainingSec = 45 * 60;
+            state.exam.endsAt = Date.now() + 45 * 60 * 1000;
             state.exam.currentIdx = 0;
+            state.exam.flagged = {};
             state.exam.answers = {};
             saveState();
             render();
@@ -2886,8 +3284,19 @@
             render();
           });
         } else if (state.exam.status === 'active') {
+          if (getRemainingExamSec() <= 0) {
+            gradeExam();
+            return;
+          }
           startExamTimer();
           const q = DATA.exam[state.exam.currentIdx];
+
+          document.getElementById('examFlagBtn').addEventListener('click', () => {
+            if (!state.exam.flagged) state.exam.flagged = {};
+            state.exam.flagged[q.id] = !state.exam.flagged[q.id];
+            saveState();
+            render();
+          });
 
           document.querySelectorAll('[data-exam-jump]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -2939,7 +3348,7 @@
                   : `✕ Пройдено ${passedCnt} из ${res.results.length} тестов`
               };
               saveState();
-              renderPracticeOutput(outEl, res, q.fn);
+              outEl.innerHTML = buildPracticeOutputHtml(res, null);
             };
             bindEditor(ed, gut, val => {
               const cur = state.exam.answers[q.id] || {};
@@ -2951,27 +3360,28 @@
         } else if (state.exam.status === 'finished') {
           document.getElementById('retakeExamBtn').addEventListener('click', () => {
             state.exam.status = 'idle';
+            state.exam.nameError = '';
             saveState();
             render();
           });
           document.getElementById('backCurriculumExamBtn').addEventListener('click', () => setView('curriculum'));
 
-          const liveName = document.getElementById('certNameLive');
-          if (liveName) {
-            liveName.addEventListener('input', e => {
-              state.exam.studentName = e.target.value;
-              saveState();
-              document.getElementById('certPreview').innerHTML = buildCertificateSvg(state.exam.studentName, state.exam.lastResult);
+          document.querySelectorAll('[data-review-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.exam.reviewFilter = btn.dataset.reviewFilter;
+              render();
             });
-          }
+          });
+
           const dlCert = document.getElementById('downloadCertBtn');
           if (dlCert) dlCert.addEventListener('click', () => {
-            const svg = buildCertificateSvg(state.exam.studentName, state.exam.lastResult);
+            const res = state.exam.lastResult;
+            const svg = buildCertificateSvg(res.studentName || state.exam.studentName, res);
             const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `pytless-certificate-${state.exam.lastResult.certId}.svg`;
+            a.download = `pytless-certificate-${res.certId}.svg`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('Сертификат скачан (SVG)');
@@ -2980,8 +3390,6 @@
           if (prCert) prCert.addEventListener('click', () => window.print());
         }
       }
-
-
     }
 
     function render() {
@@ -2995,11 +3403,19 @@
     // --- Global Listeners ---
     document.getElementById('brandBtn').addEventListener('click', () => setView('curriculum'));
     document.getElementById('headerProgressBtn').addEventListener('click', () => setView('curriculum'));
-    window.addEventListener('popstate', () => {
-      applyRouteFromUrl();
-      updateHeader();
-      render();
+    document.getElementById('openSearchModalBtn').addEventListener('click', openCmdPalette);
+    document.getElementById('cmdPaletteClose').addEventListener('click', closeCmdPalette);
+    document.getElementById('cmdPaletteBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'cmdPaletteBackdrop') closeCmdPalette();
     });
+    document.getElementById('cmdPaletteInput').addEventListener('input', e => renderCmdResults(e.target.value));
+
+    document.getElementById('openCheatsheetBtn').addEventListener('click', openCheatsheet);
+    document.getElementById('cheatsheetClose').addEventListener('click', closeCheatsheet);
+    document.getElementById('cheatsheetBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'cheatsheetBackdrop') closeCheatsheet();
+    });
+
     document.querySelectorAll('[data-nav]').forEach(btn => {
       btn.addEventListener('click', () => setView(btn.dataset.nav));
     });
@@ -3008,27 +3424,107 @@
       saveState();
       applyTheme();
     });
+
+    // Export / Import Progress JSON
+    document.getElementById('exportProgressBtn').addEventListener('click', () => {
+      const payload = JSON.stringify({
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        progress: state.progress,
+        quizAnswers: state.quizAnswers,
+        bookmarks: state.bookmarks,
+        notes: state.notes,
+        streak: state.streak,
+        exam: { studentName: state.exam.studentName, lastResult: state.exam.lastResult }
+      }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pytless-progress.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Прогресс экспортирован в JSON');
+    });
+
+    document.getElementById('importProgressInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed.progress) state.progress = parsed.progress;
+          if (parsed.quizAnswers) state.quizAnswers = parsed.quizAnswers;
+          if (parsed.bookmarks) state.bookmarks = parsed.bookmarks;
+          if (parsed.notes) state.notes = parsed.notes;
+          if (parsed.streak) state.streak = parsed.streak;
+          if (parsed.exam) {
+            state.exam.studentName = parsed.exam.studentName || state.exam.studentName;
+            state.exam.lastResult = parsed.exam.lastResult || state.exam.lastResult;
+          }
+          saveState();
+          updateHeader();
+          render();
+          showToast('Прогресс успешно импортирован');
+        } catch (_) {
+          showToast('Ошибка: некорректный JSON-файл');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     document.getElementById('resetProgressBtn').addEventListener('click', async () => {
-      const ok = await openModal('Сбросить прогресс?', 'Все отметки о пройденных уроках, тестах, коде и результатах экзамена будут удалены.', 'Сбросить');
+      const ok = await openModal('Сбросить прогресс?', 'Все пройденные уроки, заметки, закладки и результаты экзамена будут удалены.', 'Сбросить');
       if (ok) {
         state.progress = {};
         state.quizAnswers = {};
-        state.exam = { status: 'idle', studentName: '', startedAt: null, remainingSec: 45 * 60, currentIdx: 0, answers: {}, lastResult: null };
+        state.bookmarks = {};
+        state.notes = {};
+        state.streak = { days: 0, lastDate: null };
+        state.exam = { status: 'idle', studentName: '', nameError: '', startedAt: null, endsAt: null, currentIdx: 0, flagged: {}, answers: {}, reviewFilter: 'all', lastResult: null };
         saveState();
         updateHeader();
         render();
         showToast('Прогресс сброшен');
       }
     });
+
     document.getElementById('modalCancel').addEventListener('click', () => closeModal(false));
     document.getElementById('modalConfirm').addEventListener('click', () => closeModal(true));
     document.getElementById('modalBackdrop').addEventListener('click', e => {
       if (e.target.id === 'modalBackdrop') closeModal(false);
     });
 
+    window.addEventListener('popstate', () => {
+      applyRouteFromUrl();
+      updateHeader();
+      render();
+    });
+
+    // Global Keyboard Shortcuts (Ctrl+K, Esc, Alt+Left/Right)
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCmdPalette();
+      } else if (e.key === 'Escape') {
+        closeCmdPalette();
+        closeCheatsheet();
+        closeModal(false);
+      } else if (e.altKey && state.view === 'lesson') {
+        if (e.key === 'ArrowLeft' && state.currentLessonId > 1) {
+          e.preventDefault();
+          setView('lesson', state.currentLessonId - 1);
+        } else if (e.key === 'ArrowRight' && state.currentLessonId < 120) {
+          e.preventDefault();
+          setView('lesson', state.currentLessonId + 1);
+        }
+      }
+    });
+
     // Init
     applyRouteFromUrl();
-    if (state.view === 'deploy') state.view = 'curriculum';
     applyTheme();
     updateHeader();
     render();
