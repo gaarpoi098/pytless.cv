@@ -309,16 +309,18 @@
   </div>
 
   <!-- Python 3 Cheatsheet Modal -->
-  <div id="cheatsheetBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6" style="background: rgba(9, 9, 11, 0.55);">
-    <div class="surface rounded-xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-hair shrink-0">
-        <div>
+  <div id="cheatsheetBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-6" style="background: rgba(9, 9, 11, 0.62);">
+    <div class="surface rounded-xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-hair shrink-0">
+        <div class="min-w-0">
           <h3 class="text-base font-semibold">Шпаргалка Python 3</h3>
           <p class="text-xs text-muted">Ключевой синтаксис всегда под рукой</p>
         </div>
-        <button id="cheatsheetClose" type="button" class="btn-secondary px-2.5 py-1 rounded-md text-xs">Закрыть</button>
+        <button id="cheatsheetClose" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs shrink-0">Закрыть</button>
       </div>
-      <div id="cheatsheetBody" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-5">
+        <div id="cheatsheetBody" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 items-start"></div>
+      </div>
     </div>
   </div>
 
@@ -2128,22 +2130,36 @@
     function openCheatsheet() {
       const bd = document.getElementById('cheatsheetBackdrop');
       const body = document.getElementById('cheatsheetBody');
-      body.innerHTML = CHEATSHEET.map(c => `
-        <div class="surface-alt rounded-lg overflow-hidden">
-          <div class="px-3.5 py-2 text-xs font-semibold border-b border-hair">${escHtml(c.title)}</div>
-          <div class="code-block rounded-none border-0">
-            <pre class="font-mono-code text-xs"><code>${highlightPython(c.code)}</code></pre>
+      body.innerHTML = CHEATSHEET.map((c, idx) => `
+        <div class="surface-alt rounded-lg border border-hair min-w-0 flex flex-col">
+          <div class="px-3.5 py-2 text-xs font-semibold border-b border-hair flex items-center justify-between gap-2">
+            <span class="truncate">${escHtml(c.title)}</span>
+            <button type="button" data-copy-cheat="${idx}" class="text-[11px] font-normal text-muted hover:underline shrink-0">Копировать</button>
+          </div>
+          <div class="code-block rounded-none rounded-b-lg border-0">
+            <pre class="font-mono-code text-[11.5px] sm:text-xs leading-relaxed p-3 sm:p-3.5 overflow-x-auto m-0"><code>${highlightPython(c.code)}</code></pre>
           </div>
         </div>
       `).join('');
+      body.querySelectorAll('[data-copy-cheat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = CHEATSHEET[Number(btn.dataset.copyCheat)];
+          if (!item) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(item.code).then(() => showToast('Код скопирован')).catch(() => showToast('Не удалось скопировать'));
+          }
+        });
+      });
       bd.classList.remove('hidden');
       bd.classList.add('flex');
+      document.body.style.overflow = 'hidden';
     }
 
     function closeCheatsheet() {
       const bd = document.getElementById('cheatsheetBackdrop');
       bd.classList.add('hidden');
       bd.classList.remove('flex');
+      document.body.style.overflow = '';
     }
 
     // --- Render: Curriculum View ---
