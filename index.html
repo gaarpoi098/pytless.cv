@@ -1729,12 +1729,25 @@
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pytless_cv_state_v1');
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
-        return {
+        const merged = {
           ...defaults,
           ...parsed,
           streak: { ...defaults.streak, ...(parsed.streak || {}) },
           exam: { ...defaults.exam, ...(parsed.exam || {}) }
         };
+        if (merged.exam.status === 'active') {
+          const cleanName = String(merged.exam.studentName || '').trim().replace(/\s+/g, ' ');
+          const nameParts = cleanName ? cleanName.split(' ') : [];
+          const hasValidName = nameParts.length >= 2 && nameParts.every(p => p.length >= 2) && /^[a-zA-Zа-яА-ЯёЁ\s-]+$/.test(cleanName);
+          const hasValidEndsAt = typeof merged.exam.endsAt === 'number' && Number.isFinite(merged.exam.endsAt);
+          if (!hasValidName || !hasValidEndsAt) {
+            merged.exam.status = 'idle';
+            merged.exam.startedAt = null;
+            merged.exam.endsAt = null;
+            merged.exam.nameError = '';
+          }
+        }
+        return merged;
       } catch (_) {
         return defaults;
       }
@@ -2654,16 +2667,28 @@
 
     function startExamTimer() {
       stopExamTimer();
-      examTimerId = setInterval(() => {
+      if (state.exam.status !== 'active') return;
+      if (typeof state.exam.endsAt !== 'number' || !Number.isFinite(state.exam.endsAt)) {
+        state.exam.startedAt = state.exam.startedAt || Date.now();
+        state.exam.endsAt = Date.now() + 45 * 60 * 1000;
+        saveState();
+      }
+      const tick = () => {
         if (state.exam.status !== 'active') { stopExamTimer(); return; }
         const rem = getRemainingExamSec();
         const timerEl = document.getElementById('examTimerDisplay');
-        if (timerEl) timerEl.textContent = formatTimer(rem);
+        if (timerEl) {
+          timerEl.textContent = formatTimer(rem);
+          timerEl.style.color = rem <= 300 ? 'var(--err)' : '';
+        }
         if (rem <= 0) {
+          stopExamTimer();
           showToast('Время экзамена истекло — автоматическая проверка');
           gradeExam();
         }
-      }, 1000);
+      };
+      tick();
+      examTimerId = setInterval(tick, 500);
     }
 
     function stopExamTimer() {
@@ -2695,6 +2720,13 @@
 
     function renderExam() {
       const stats = computeStats();
+
+      if (state.exam.status === 'active' && (validateFullName(state.exam.studentName) !== '' || typeof state.exam.endsAt !== 'number' || !Number.isFinite(state.exam.endsAt))) {
+        state.exam.status = 'idle';
+        state.exam.startedAt = null;
+        state.exam.endsAt = null;
+        saveState();
+      }
 
       if (state.exam.status === 'idle') {
         const err = state.exam.nameError || '';
@@ -3256,16 +3288,20 @@
               saveState();
             });
           }
-          document.getElementById('startExamBtn').addEventListener('click', () => {
-            const err = validateFullName(state.exam.studentName);
+          const triggerStartExam = () => {
+            const inpEl = document.getElementById('examStudentName');
+            const currentVal = inpEl ? inpEl.value : state.exam.studentName;
+            state.exam.studentName = currentVal;
+            const err = validateFullName(currentVal);
             if (err) {
               state.exam.nameError = err;
+              saveState();
               render();
               const inp = document.getElementById('examStudentName');
               if (inp) inp.focus();
               return;
             }
-            state.exam.studentName = state.exam.studentName.trim().replace(/\s+/g, ' ');
+            state.exam.studentName = currentVal.trim().replace(/\s+/g, ' ');
             state.exam.nameError = '';
             state.exam.status = 'active';
             state.exam.startedAt = Date.now();
@@ -3276,7 +3312,13 @@
             saveState();
             render();
             startExamTimer();
-          });
+          };
+          if (nameInput) {
+            nameInput.addEventListener('keydown', e => {
+              if (e.key === 'Enter') { e.preventDefault(); triggerStartExam(); }
+            });
+          }
+          document.getElementById('startExamBtn').addEventListener('click', triggerStartExam);
           const viewLast = document.getElementById('viewLastExamResultBtn');
           if (viewLast) viewLast.addEventListener('click', () => {
             state.exam.status = 'finished';
